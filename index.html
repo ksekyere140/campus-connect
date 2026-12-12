@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Campus Connect · Minimum Spanning Trees</title>
+  <link rel="icon" href="data:,">
+  <meta name="description" content="Design a campus fiber network and compare it with a minimum spanning tree using Kruskal’s algorithm.">
+  <link rel="stylesheet" href="src/style.css">
+  <link rel="stylesheet" href="src/layout.css">
+</head>
+<body>
+  <noscript>Enable JavaScript in your browser to use the interactive network map.</noscript>
+  <header>
+    <div class="wrap topbar">
+      <div class="brand">
+        <svg viewBox="0 0 40 40" width="39" height="39" aria-hidden="true">
+          <rect x="0" y="0" width="40" height="40" rx="12" fill="#08785b"/>
+          <path d="M10 14l11-5 10 7M10 14v12l11 5 10-7M10 14l11 6 10-4M21 20v11" stroke="#e4fff0" stroke-linejoin="round" stroke-width="2.6" fill="none"/>
+          <g fill="#fff"><circle cx="10" cy="14" r="3.7"/><circle cx="10" cy="26" r="3.7"/><circle cx="21" cy="31" r="3.7"/><circle cx="21" cy="9" r="3.7"/></g>
+          <g fill="#b2f78d"><circle cx="21" cy="20" r="3.8"/><circle cx="30.5" cy="16" r="3.4"/><circle cx="30.5" cy="24" r="3.4"/></g>
+        </svg>
+        <span>Campus Connect</span>
+      </div>
+      <nav aria-label="Modes">
+        <button data-mode="challenge" data-icon="trophy">Challenge</button>
+        <button data-mode="solver" data-icon="solver">Kruskal’s solver</button>
+        <button data-mode="experiment" data-icon="experiment">Experiment</button>
+      </nav>
+      <button id="help" class="outline" data-icon="guide">How it works</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="heading">
+      <div>
+        <h1 id="title">Connect the campus</h1>
+        <p id="intro"></p>
+      </div>
+      <div id="actions" class="actions"></div>
+    </section>
+    <div class="workspace">
+      <section class="board card" aria-label="Fiber network">
+        <div id="scene">
+          <svg id="map" role="group" aria-label="Campus map with 10 buildings and 19 cable routes" viewBox="0 0 1000 640">
+            <g id="ground" aria-hidden="true"></g>
+            <g id="lines" aria-hidden="true"></g>
+            <g id="buildings" aria-hidden="true"></g>
+            <g id="costs"></g>
+          </svg>
+          <div id="routeList" hidden tabindex="0" aria-label="All cable routes"></div>
+        </div>
+        <div class="bar">
+          <div class="switch" aria-label="Network view" role="group">
+            <button id="mapView" data-icon="map" aria-pressed="true">Map</button>
+            <button id="listView" data-icon="list" aria-pressed="false">List</button>
+          </div>
+          <div id="legend"></div>
+          <div id="zoom">
+            <button data-icon="minus" aria-label="Zoom out" id="less"></button>
+            <button data-icon="plus" aria-label="Zoom in" id="more"></button>
+            <button data-icon="fit" aria-label="Fit entire map" id="fit"></button>
+          </div>
+        </div>
+      </section>
+      <aside id="panel" class="card" aria-label="Network summary"></aside>
+    </div>
+    <p class="sr" id="announce" aria-live="polite"></p>
+  </main>
+  <dialog id="modal" aria-labelledby="dialogTitle"></dialog>
+  <script src="src/graph.js"></script>
+  <script src="src/campus.js"></script>
+  <script src="src/state.js"></script>
+  <script src="src/format.js"></script>
+  <script src="src/icons.js"></script>
+  <script src="src/buildings.js"></script>
+  <script src="src/terrain.js"></script>
+  <script src="src/map.js"></script>
+  <script src="src/panels.js"></script>
+  <script src="src/dialogs.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>
