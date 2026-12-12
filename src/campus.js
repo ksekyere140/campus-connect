@@ -1,4 +1,4 @@
-// The letter codes stay fixed when a player changes a cost or closes a route.
+// Each letter represents a building. A pair of letters represents a cable.
 const Campus = (() => {
   const places = {
     A: {name:'Library',        x:188, y:102},
@@ -21,7 +21,7 @@ const Campus = (() => {
   };
   function routes() {
     return Object.entries(prices).map(([id,cost]) =>
-      ({id, a:id[0], b:id[1], cost, enabled:true}));
+      ({id, a:id[0], b:id[1], cost}));
   }
   return {places, routes, vertices:Object.keys(places), hub:'E', budget:30000};
 })();

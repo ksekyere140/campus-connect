@@ -129,13 +129,5 @@ nav button[aria-pressed="true"],nav button[aria-pressed="true"]:hover{background
 .tip.reject p,.tip.warn p{color:#674740}
 .tip.success{background:#e4f8e9}
 .bottom{display:grid;gap:19px}
-.steptext{margin-top:20px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.9rem}
-.steptext span{color:var(--muted)}
-.steps{display:flex;gap:4px;margin-top:12px}
-.steps i{height:8px;flex:1;border-radius:3px;background:#e4ebe7}
-.steps .yes{background:#118865}
-.steps .no{background:#cd5942}
-.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.trio button{padding:0 5px;gap:5px;font-size:.92rem}
-.trio button:nth-child(2){color:var(--green);background:#eaf8f1;border-color:#bee2d4}
-.trio .icon{width:15px}
+.treeRule{border-top:1px solid var(--hair);padding-top:16px}
+.treeRule p{font-size:.94rem;margin-top:5px}

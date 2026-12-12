@@ -32,5 +32,5 @@ test('classic browser scripts load the real graph before app startup', () => {
     if (file==='src/map.js') break;
     vm.runInContext(read(file),ctx,{filename:file});
   }
-  assert.equal(vm.runInContext('Network.solve().cost',ctx),19500);
+  assert.equal(vm.runInContext('Campus.vertices.length',ctx),10);
 });

@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
-  <title>Campus Connect · Minimum Spanning Trees</title>
+  <title>Campus Connect · Graphs and Trees</title>
   <link rel="icon" href="data:,">
-  <meta name="description" content="Design a campus fiber network and compare it with a minimum spanning tree using Kruskal’s algorithm.">
+  <meta name="description" content="Use paths and trees to connect ten campus buildings within a budget.">
   <link rel="stylesheet" href="src/style.css">
   <link rel="stylesheet" href="src/layout.css">
 </head>
@@ -23,11 +23,6 @@
         </svg>
         <span>Campus Connect</span>
       </div>
-      <nav aria-label="Modes">
-        <button data-mode="challenge" data-icon="trophy">Challenge</button>
-        <button data-mode="solver" data-icon="solver">Kruskal’s solver</button>
-        <button data-mode="experiment" data-icon="experiment">Experiment</button>
-      </nav>
       <button id="help" class="outline" data-icon="guide">How it works</button>
     </div>
   </header>
@@ -35,9 +30,12 @@
     <section class="heading">
       <div>
         <h1 id="title">Connect the campus</h1>
-        <p id="intro"></p>
+        <p id="intro">Connect all 10 buildings with 9 cables and no cycles. Stay within <b>$30,000</b>.</p>
       </div>
-      <div id="actions" class="actions"></div>
+      <div class="actions">
+        <button id="undo" class="outline" aria-label="Undo" data-icon="undo">Undo</button>
+        <button id="reset" class="outline" aria-label="Reset" data-icon="reset">Reset</button>
+      </div>
     </section>
     <div class="workspace">
       <section class="board card" aria-label="Fiber network">
@@ -55,7 +53,7 @@
             <button id="mapView" data-icon="map" aria-pressed="true">Map</button>
             <button id="listView" data-icon="list" aria-pressed="false">List</button>
           </div>
-          <div id="legend"></div>
+          <div id="legend"><span><i></i>Available</span><span><i class="installed"></i>Installed</span></div>
           <div id="zoom">
             <button data-icon="minus" aria-label="Zoom out" id="less"></button>
             <button data-icon="plus" aria-label="Zoom in" id="more"></button>
@@ -63,21 +61,44 @@
           </div>
         </div>
       </section>
-      <aside id="panel" class="card" aria-label="Network summary"></aside>
+      <aside id="panel" class="card" aria-label="Network summary">
+        <div><h2>Your network</h2>
+          <div id="budget" class="budget">
+            <p>Total cost</p>
+            <div class="amount"><b id="cost">$0</b> <span>/ $30,000</span></div>
+            <div class="progress"><div id="barFill"></div></div>
+            <p class="remaining" id="left"></p>
+          </div>
+        </div>
+        <div class="stats" aria-live="polite">
+          <div class="stat"><span class="tile" data-icon="buildings"></span>Buildings online<strong><b id="online"></b> <small>/ 10</small></strong></div>
+          <div class="stat"><span class="tile cable" data-icon="cable"></span>Cables installed<strong><b id="count"></b> <small>/ 9</small></strong></div>
+          <div class="stat"><span class="tile groups" data-icon="groups"></span>Cycle detected<strong id="cycle"></strong></div>
+        </div>
+        <div class="bottom">
+          <div class="tip" id="message" aria-live="polite"><span data-icon="bulb"></span><div><b id="summary"></b><p id="explain"></p></div></div>
+          <div class="treeRule"><b>Why 9 cables?</b><p>A tree with <i>n</i> vertices has <i>n</i> − 1 edges. For 10 buildings, that’s 10 − 1 = 9.</p></div>
+        </div>
+      </aside>
     </div>
-    <p class="sr" id="announce" aria-live="polite"></p>
+
   </main>
-  <dialog id="modal" aria-labelledby="dialogTitle"></dialog>
+  <dialog id="modal" aria-labelledby="dialogTitle">
+    <div class="dialogTop"><h2 id="dialogTitle">Graphs and trees</h2><button id="close" aria-label="Close" data-icon="close"></button></div>
+    <div class="dialogBody">
+      <p>Each building is a <b>vertex</b>. Each cable is an <b>edge</b>. Its price is the <b>weight</b>.</p>
+      <p>Click a price on the map or use List to add or remove a cable. A check appears when a building has a <b>path</b> to the Data Center.</p>
+      <p>A <b>cycle</b> is a closed loop. For example, connect the Library and Arts Center to the Data Center. A third cable between the Library and Arts Center creates a triangle.</p>
+      <p>A <b>tree</b> is a connected graph with no cycles. Build one with all 10 buildings for $30,000 or less.</p>
+    </div>
+  </dialog>
   <script src="src/graph.js"></script>
   <script src="src/campus.js"></script>
-  <script src="src/state.js"></script>
   <script src="src/format.js"></script>
   <script src="src/icons.js"></script>
   <script src="src/buildings.js"></script>
   <script src="src/terrain.js"></script>
   <script src="src/map.js"></script>
-  <script src="src/panels.js"></script>
-  <script src="src/dialogs.js"></script>
   <script src="src/app.js"></script>
 </body>
 </html>

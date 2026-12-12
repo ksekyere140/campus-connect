@@ -23,14 +23,14 @@ const MapView = (() => {
         <text class="place ${id===hub?'hub':''}" text-anchor="middle" y="51">${name}</text>
       </g>`;
     }).join('');
-    $('lines').innerHTML = Network.edges.map(e => {
+    $('lines').innerHTML = cables.map(e => {
       const a = places[e.a], b = places[e.b];
       const line = `M${a.x} ${a.y}L${b.x} ${b.y}`;
       return `<g id="line-${e.id}" data-edge="${e.id}">
         <path class="case" d="${line}"/><path class="wire" d="${line}"/>
         <path class="target" d="${line}"/></g>`;
     }).join('');
-    $('costs').innerHTML = Network.edges.map(e => {
+    $('costs').innerHTML = cables.map(e => {
       const [x,y] = center(e);
       return `<g id="cost-${e.id}" data-edge="${e.id}" transform="translate(${x} ${y})">
         <rect class="hit" x="-54" y="-25" width="108" height="50"/>
@@ -38,7 +38,7 @@ const MapView = (() => {
         <text y="6.5" text-anchor="middle"></text>
       </g>`;
     }).join('');
-    for (const e of Network.edges) {
+    for (const e of cables) {
       const nodes = [$('line-'+e.id),$('cost-'+e.id)];
       pairs[e.id] = nodes;
       for (const node of nodes) {
@@ -60,61 +60,31 @@ const MapView = (() => {
       }
     });
   }
-  function render(view) {
-    const {m,plan,steps} = view;
-    const canEdit = m==='experiment', preview = m==='solver';
-    const current = steps.at(-1)?.edge.id;
-    const statuses = {};
-    map.classList.toggle('preview',preview);
-    vertices.forEach(id => {
-      $('place-'+id).classList.toggle('online',plan.online.includes(id));
-    });
-    for (const e of Network.edges) {
-      const [line,price] = pairs[e.id];
-      const selected = plan.selected.some(s => s.id===e.id);
-      const skipped = steps.some(s => !s.accepted && s.edge.id===e.id);
-      const state = !e.enabled ? 'closed' : selected ? 'installed' : skipped ? 'skipped' : 'available';
-      statuses[e.id] = state;
-      const editable = canEdit || (!preview && e.enabled);
-      for (const node of [line,price]) {
-        node.setAttribute('class',`${state} ${editable?'live':''} ${current===e.id?'current':''}`);
-      }
-      price.setAttribute('role',editable?'button':'img');
-      price.setAttribute('tabindex', editable?'0':'-1');
-      if (!canEdit && editable) price.setAttribute('aria-pressed',String(selected));
-      else price.removeAttribute('aria-pressed');
-      price.setAttribute('aria-label',`${canEdit?'Edit ':''}${routeName(e)}, ${money(e.cost)}, ${state}`);
-      price.querySelector('text').textContent = !e.enabled ? 'Closed' : money(e.cost);
-      const w = e.enabled && e.cost>=10000 ? 99 : 88;
-      const tag = price.querySelector('.tag');
-      tag.setAttribute('x', -w/2);
-      tag.setAttribute('width',w);
+  function render(plan) {
+    for (const id of vertices) {
+      $('place-'+id).classList.toggle('online',plan.online.has(id));
     }
-    const legend = [['available','Available'],['installed',preview?'Accepted':'Installed']];
-    if (preview) legend.push(['skipped','Skipped']);
-    else if (Network.edges.some(e => !e.enabled)) legend.push(['closed','Closed']);
-    $('legend').innerHTML = legend.map(([key,label])=>`<span><i class="${key}"></i>${label}</span>`).join('');
-    if (inList) drawList(statuses,view);
-  }
-  function drawList(states,{m,steps,solution}) {
-    const preview = m==='solver', edit = m==='experiment';
-    const sorted = preview ? [...solution.steps.map(s => s.edge),
-      ...Network.edges.filter(e => !solution.steps.some(s=>s.edge.id===e.id)).sort((a,b) => a.cost-b.cost)]
-      : [...Network.edges].sort((a,b)=>a.cost-b.cost || a.id.localeCompare(b.id));
-    const focused = list.contains(document.activeElement) && document.activeElement.dataset.pick;
-    list.innerHTML = sorted.map(e => {
-      const state = states[e.id], live = (e.enabled && !preview) || edit;
-      const current = steps.at(-1)?.edge.id===e.id;
-      const word = {closed:'Closed',available:preview?'Unexamined':'Add',installed:preview?'Accepted':'Installed',skipped:'Skipped'}[state];
-      return `<button data-pick="${e.id}" class="row ${state} ${current?'now':''}" ${live?'':'disabled'}
-        ${!preview && !edit && live?'aria-pressed="'+(state==='installed')+'"':''}>
-        <span>${routeName(e)}</span><b>${money(e.cost)}</b><span>${edit?icon('edit',17):icon(state==='installed'?'check':state==='available'&&!preview?'plus':'minus',16)}${edit && e.enabled?'Edit':word}</span>
-      </button>`;
-    }).join('');
-    if (focused) list.querySelector('[data-pick="'+focused+'"]')?.focus({preventScroll:true});
-    const now = list.querySelector('.now');
-    if (now) list.scrollTop = Math.max(0, now.offsetTop - list.clientHeight*.45);
-    else if (preview) list.scrollTop = 0;
+    for (const cable of cables) {
+      const [line,price] = pairs[cable.id];
+      const installed = chosen.has(cable.id);
+      const state = installed ? 'installed' : 'available';
+      for (const node of [line,price]) node.setAttribute('class',state+' live');
+      price.setAttribute('role','button');
+      price.setAttribute('tabindex','0');
+      price.setAttribute('aria-pressed',String(installed));
+      price.setAttribute('aria-label',routeName(cable)+', '+money(cable.cost));
+      price.querySelector('text').textContent = money(cable.cost);
+    }
+    if (inList) {
+      const focused = document.activeElement?.dataset.pick;
+      list.innerHTML = cables.map(cable => {
+        const installed = chosen.has(cable.id);
+        return `<button class="row ${installed?'installed':''}" data-pick="${cable.id}" aria-pressed="${installed}">
+          <span>${routeName(cable)}</span><b>${money(cable.cost)}</b><span>${installed?'Remove':'Add'}</span>
+        </button>`;
+      }).join('');
+      if (focused) list.querySelector('[data-pick="'+focused+'"]')?.focus({preventScroll:true});
+    }
   }
   function fit() {
     scale = 1; x = y = 0;
