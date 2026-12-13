@@ -14,7 +14,7 @@ const html = read('index.html')
   .replace(/<script src="(src\/[^"]+\.js)"><\/script>/g,
     (_,file) => '<script>\n// ' + file + '\n' + read(file) + '\n</script>')
   .replace('</head>', () => '<!--\n' + read('fonts/OFL.txt') + '\n-->\n</head>');
-const out = path.join(__dirname, 'dist');
+const out = path.join(__dirname, 'offline');
 fs.mkdirSync(out, {recursive:true});
-fs.writeFileSync(path.join(out,'Campus-Connect.html'),html);
-console.log('Created the standalone file dist/Campus-Connect.html');
+fs.writeFileSync(path.join(out,'Campus-Connect-Basic.html'),html);
+console.log('Created the standalone file offline/Campus-Connect-Basic.html');

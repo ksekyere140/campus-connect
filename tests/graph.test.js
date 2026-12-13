@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const checkNetwork = require('../src/graph.js');
 const campus = require('../src/campus.js');
-const plan = ids => checkNetwork(campus, ids.split(' ').map(id =>
+const plan = ids => checkNetwork(campus, ids.split(' ').filter(Boolean).map(id =>
   campus.routes().find(cable => cable.id === id)));
 
 test('only buildings with a path to the Data Center are online', () => {
@@ -37,3 +37,20 @@ test('a tree can exceed the budget', () => {
   assert.equal(result.cost>campus.budget,true);
   assert.equal(result.success,false);
 });
+
+// The four rows in the verification table, including the starting building.
+const cases = [
+  ['three Data Center cables', 'AE DE EF', 4400, 'ADEF', false],
+  ['Library to Arts Center closes the loop', 'AE DE EF AD', 6000, 'ADEF', true],
+  ['no cables', '', 0, 'E', false],
+  ['all cables', campus.routes().map(c => c.id).join(' '), 52700, 'ABCDEFGHIJ', true]
+];
+for (const [name, ids, cost, online, cycle] of cases) {
+  test('verification: ' + name, () => {
+    const result = plan(ids);
+    assert.equal(result.cost, cost);
+    assert.deepEqual(result.online, new Set(online));
+    assert.equal(result.cycle, cycle);
+    assert.equal(result.success, false);
+  });
+}
